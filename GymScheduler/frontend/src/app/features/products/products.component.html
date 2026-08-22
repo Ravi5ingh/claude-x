@@ -1,0 +1,68 @@
+<div class="stack">
+  <div class="row" style="justify-content: space-between;">
+    <h2>Products</h2>
+    <button class="btn" (click)="startCreate()">New product</button>
+  </div>
+
+  @if (error()) {
+    <p class="error-text">{{ error() }}</p>
+  }
+
+  @if (showForm) {
+    <div class="card stack" style="max-width: 420px;">
+      <h3>{{ editing ? 'Edit product' : 'New product' }}</h3>
+      <div>
+        <label for="p-name">Name</label>
+        <input id="p-name" [(ngModel)]="formName" placeholder="e.g. 4 sessions" />
+      </div>
+      <div class="row">
+        <div style="flex:1;">
+          <label for="p-count">Session count</label>
+          <input id="p-count" type="number" min="1" [(ngModel)]="formSessionCount" />
+        </div>
+        <div style="flex:1;">
+          <label for="p-price">Price (£)</label>
+          <input id="p-price" type="number" min="0" step="0.01" [(ngModel)]="formPrice" />
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn" [disabled]="saving() || !formName" (click)="save()">
+          {{ saving() ? 'Saving…' : 'Save' }}
+        </button>
+        <button class="btn btn-secondary" (click)="cancel()">Cancel</button>
+      </div>
+    </div>
+  }
+
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Sessions</th>
+          <th>Price</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of products(); track p.id) {
+          <tr>
+            <td>{{ p.name }}</td>
+            <td>{{ p.sessionCount }}</td>
+            <td>£{{ p.priceGbp }}</td>
+            <td>{{ p.isActive ? 'Active' : 'Inactive' }}</td>
+            <td style="display:flex; gap:0.5rem;">
+              <button class="btn btn-secondary" (click)="startEdit(p)">Edit</button>
+              <button class="btn btn-danger" (click)="toggleActive(p)">
+                {{ p.isActive ? 'Deactivate' : 'Activate' }}
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="5" class="muted">No products yet.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -1,0 +1,55 @@
+<div class="stack">
+  <div class="row" style="justify-content: space-between;">
+    <h2>Customers</h2>
+    <button class="btn" (click)="startCreate()">New customer</button>
+  </div>
+
+  @if (error()) {
+    <p class="error-text">{{ error() }}</p>
+  }
+
+  @if (showForm) {
+    <div class="card stack" style="max-width: 420px;">
+      <h3>New customer</h3>
+      <div>
+        <label for="c-name">Name</label>
+        <input id="c-name" [(ngModel)]="formName" />
+      </div>
+      <div>
+        <label for="c-contact">Contact info (optional)</label>
+        <input id="c-contact" [(ngModel)]="formContact" placeholder="phone / email" />
+      </div>
+      <div class="row">
+        <button class="btn" [disabled]="saving() || !formName" (click)="save()">
+          {{ saving() ? 'Saving…' : 'Save' }}
+        </button>
+        <button class="btn btn-secondary" (click)="cancel()">Cancel</button>
+      </div>
+    </div>
+  }
+
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Contact</th>
+          <th>Since</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of customers(); track c.id) {
+          <tr>
+            <td><a [routerLink]="['/customers', c.id]">{{ c.name }}</a></td>
+            <td class="muted">{{ c.contactInfo || '—' }}</td>
+            <td class="muted">{{ c.createdAt | date: 'mediumDate' }}</td>
+            <td><a [routerLink]="['/customers', c.id]">View →</a></td>
+          </tr>
+        } @empty {
+          <tr><td colspan="4" class="muted">No customers yet.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

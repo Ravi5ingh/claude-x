@@ -1,0 +1,124 @@
+<div class="stack">
+  <a routerLink="/customers">&larr; All customers</a>
+
+  @if (error()) {
+    <p class="error-text">{{ error() }}</p>
+  }
+
+  @if (customer(); as c) {
+    <div class="row" style="justify-content: space-between;">
+      <div>
+        <h2>{{ c.name }}</h2>
+        <p class="muted">{{ c.contactInfo || 'No contact info' }}</p>
+      </div>
+      <button class="btn btn-secondary" (click)="toggleQr()">
+        {{ showQr ? 'Hide QR code' : 'Show QR code' }}
+      </button>
+    </div>
+
+    @if (showQr) {
+      <div class="card stack" style="max-width: 320px;">
+        <p class="muted">Customer scans this to view their own status. Link is unguessable but not authenticated — treat it like a bearer token.</p>
+        @if (qrDataUrl(); as qr) {
+          <img [src]="qr" alt="Portal QR code" width="240" height="240" />
+        }
+        <a [href]="portalUrl" target="_blank" style="word-break: break-all; font-size: 0.8rem;">{{ portalUrl }}</a>
+      </div>
+    }
+
+    <div class="row">
+      <button class="btn" (click)="showSessionForm = !showSessionForm">Record session</button>
+      <button class="btn" (click)="showPaymentForm = !showPaymentForm">Record payment</button>
+    </div>
+
+    @if (showSessionForm) {
+      <div class="card stack" style="max-width: 420px;">
+        <h3>Record session</h3>
+        <div>
+          <label for="s-date">Date</label>
+          <input id="s-date" type="date" [(ngModel)]="sessionDate" />
+        </div>
+        <div>
+          <label for="s-notes">Notes (optional)</label>
+          <input id="s-notes" [(ngModel)]="sessionNotes" />
+        </div>
+        <div class="row">
+          <button class="btn" (click)="addSession()">Save</button>
+          <button class="btn btn-secondary" (click)="showSessionForm = false">Cancel</button>
+        </div>
+      </div>
+    }
+
+    @if (showPaymentForm) {
+      <div class="card stack" style="max-width: 420px;">
+        <h3>Record payment</h3>
+        <div>
+          <label for="pay-product">Product (optional)</label>
+          <select id="pay-product" [(ngModel)]="paymentProductId" (ngModelChange)="onProductChange()">
+            <option value="">— none —</option>
+            @for (p of products(); track p.id) {
+              <option [value]="p.id">{{ p.name }} (£{{ p.priceGbp }})</option>
+            }
+          </select>
+        </div>
+        <div class="row">
+          <div style="flex:1;">
+            <label for="pay-amount">Amount (£)</label>
+            <input id="pay-amount" type="number" min="0" step="0.01" [(ngModel)]="paymentAmount" />
+          </div>
+          <div style="flex:1;">
+            <label for="pay-date">Date</label>
+            <input id="pay-date" type="date" [(ngModel)]="paymentDate" />
+          </div>
+        </div>
+        <div>
+          <label for="pay-notes">Notes (optional)</label>
+          <input id="pay-notes" [(ngModel)]="paymentNotes" />
+        </div>
+        <div class="row">
+          <button class="btn" (click)="addPayment()">Save</button>
+          <button class="btn btn-secondary" (click)="showPaymentForm = false">Cancel</button>
+        </div>
+      </div>
+    }
+
+    <div class="row" style="align-items: stretch;">
+      <div class="card" style="flex:1; min-width: 280px;">
+        <h3>Sessions ({{ sessions().length }})</h3>
+        <table>
+          <thead><tr><th>Date</th><th>Notes</th><th></th></tr></thead>
+          <tbody>
+            @for (s of sessions(); track s.id) {
+              <tr>
+                <td>{{ s.date | date: 'mediumDate' }}</td>
+                <td class="muted">{{ s.notes || '—' }}</td>
+                <td><button class="btn btn-danger" (click)="deleteSession(s)">Delete</button></td>
+              </tr>
+            } @empty {
+              <tr><td colspan="3" class="muted">No sessions recorded.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card" style="flex:1; min-width: 280px;">
+        <h3>Payments ({{ payments().length }})</h3>
+        <table>
+          <thead><tr><th>Date</th><th>Amount</th><th>Product</th><th></th></tr></thead>
+          <tbody>
+            @for (p of payments(); track p.id) {
+              <tr>
+                <td>{{ p.date | date: 'mediumDate' }}</td>
+                <td>£{{ p.amountGbp }}</td>
+                <td class="muted">{{ p.productName || '—' }}</td>
+                <td><button class="btn btn-danger" (click)="deletePayment(p)">Delete</button></td>
+              </tr>
+            } @empty {
+              <tr><td colspan="4" class="muted">No payments recorded.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>
