@@ -15,7 +15,6 @@ builder.Configuration.AddJsonFile(secretsFilePath, optional: false, reloadOnChan
 // --- Services -----------------------------------------------------------
 
 builder.Services.AddControllers();
-builder.Services.AddOpenApi();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -79,11 +78,6 @@ using (var scope = app.Services.CreateScope())
 }
 
 // --- Pipeline --------------------------------------------------------------
-
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-}
 
 app.UseHttpsRedirection();
 
