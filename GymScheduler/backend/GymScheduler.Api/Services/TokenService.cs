@@ -21,7 +21,8 @@ public class TokenService
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["JwtKey"]!));
         var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
-        var expiresAtUtc = DateTime.UtcNow.AddHours(8);
+        var expirySeconds = jwtSection.GetValue<int?>("ExpirySeconds") ?? 86400;
+        var expiresAtUtc = DateTime.UtcNow.AddSeconds(expirySeconds);
 
         var claims = new[]
         {
